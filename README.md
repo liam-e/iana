@@ -22,7 +22,7 @@ Both files are `backup` files: entries you add locally survive upgrades.
 A daily GitHub Action (`.github/workflows/update.yml`):
 
 1. fetches IANA's XML registries and rebuilds `etc/services` and `etc/protocols`;
-2. if either changed, rewrites `aur/PKGBUILD` and `aur/.SRCINFO`, commits, and tags
+2. if either changed, install-tests the package in an Arch container, rewrites `aur/PKGBUILD` and `aur/.SRCINFO`, commits, and tags
    `<pkgver>-<pkgrel>`, where `pkgver` is the registry's own update date;
 3. pushes the new PKGBUILD to the AUR, if the `AUR_SSH_KEY` secret is set.
 
@@ -33,6 +33,7 @@ If a name in the allowlist disappears from IANA, the build fails, so nothing van
 ```sh
 uv run make test lint   # tests and flake8
 uv run make generate    # fetch IANA data and regenerate etc/ and aur/
+make install-test       # build, install and exercise the package in an Arch container
 ```
 
 To add a service, put its exact IANA service name in `data/services.allow` and run

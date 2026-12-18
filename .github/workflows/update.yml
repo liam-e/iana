@@ -22,6 +22,11 @@ jobs:
       - id: gen
         run: echo "tag=$(uv run python -m src.generate)" >> "$GITHUB_OUTPUT"
 
+      # Install-test the new release in an Arch container before tagging it.
+      - name: Install test
+        if: steps.gen.outputs.tag != ''
+        run: make install-test
+
       - name: Commit and tag
         if: steps.gen.outputs.tag != ''
         env:

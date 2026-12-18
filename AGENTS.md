@@ -10,4 +10,5 @@ publishes them as the `iana` AUR package, a drop-in for Arch's `iana-etc`.
   template, check it with `cd aur && diff <(makepkg --printsrcinfo) .SRCINFO`.
 - Release tags are `pkgver-pkgrel` (e.g. `20261217-1`). The PKGBUILD downloads `etc/` from that
   tag, so a tag must point at the commit holding the matching files.
-- Run `uv run make test lint` before finishing.
+- Run `uv run make test lint` before finishing, and `make install-test` (needs Docker) after
+  changing the PKGBUILD template or anything under `etc/`.
