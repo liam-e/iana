@@ -11,8 +11,6 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    env:
-      AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -39,12 +37,17 @@ jobs:
           git tag "$TAG"
           git push origin HEAD "$TAG"
 
-      # Skipped until the AUR_SSH_KEY secret exists.
+      # Does nothing until the AUR_SSH_KEY secret exists. Only this step gets the key.
       - name: Push to AUR
-        if: steps.gen.outputs.tag != '' && env.AUR_SSH_KEY != ''
+        if: steps.gen.outputs.tag != ''
         env:
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
           TAG: ${{ steps.gen.outputs.tag }}
         run: |
+          if [ -z "$AUR_SSH_KEY" ]; then
+            echo "No AUR_SSH_KEY secret, so not pushing to the AUR."
+            exit 0
+          fi
           mkdir -p ~/.ssh
           printf '%s\n' "$AUR_SSH_KEY" > ~/.ssh/aur
           chmod 600 ~/.ssh/aur
