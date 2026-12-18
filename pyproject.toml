@@ -1,0 +1,16 @@
+[project]
+name = "iana"
+version = "0.1.0"
+description = "Curated /etc/services and /etc/protocols from the IANA registries, packaged for the AUR"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=7.0",
+    "flake8>=6.0",
+]
+
+[tool.uv]
+package = false

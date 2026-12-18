@@ -1,0 +1,54 @@
+name: Update from IANA
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run make test lint
+
+      # Prints the new tag (pkgver-pkgrel) only when etc/ changed.
+      - id: gen
+        run: echo "tag=$(uv run python -m src.generate)" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and tag
+        if: steps.gen.outputs.tag != ''
+        env:
+          TAG: ${{ steps.gen.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add etc aur
+          git commit -m "Update to IANA data $TAG"
+          git tag "$TAG"
+          git push origin HEAD "$TAG"
+
+      # Skipped until the AUR_SSH_KEY secret exists.
+      - name: Push to AUR
+        if: steps.gen.outputs.tag != '' && env.AUR_SSH_KEY != ''
+        env:
+          TAG: ${{ steps.gen.outputs.tag }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$AUR_SSH_KEY" > ~/.ssh/aur
+          chmod 600 ~/.ssh/aur
+          # Host key checked against the fingerprint published on aur.archlinux.org.
+          echo "aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN" >> ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/aur -o IdentitiesOnly=yes"
+          git clone ssh://aur@aur.archlinux.org/iana.git aur-repo
+          cp aur/PKGBUILD aur/.SRCINFO aur-repo/
+          cd aur-repo
+          git add PKGBUILD .SRCINFO
+          git commit -m "Update to $TAG"
+          git push origin HEAD:master

@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+aur/*.pkg.tar.*
+aur/src/
+aur/pkg/
+aur/services-*
+aur/protocols-*

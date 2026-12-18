@@ -1,0 +1,17 @@
+pkgbase = iana
+	pkgdesc = Curated /etc/services and /etc/protocols from the official port and protocol registries
+	pkgver = 20261217
+	pkgrel = 1
+	url = https://github.com/liam-e/iana
+	arch = any
+	license = LicenseRef-none
+	provides = iana-etc
+	conflicts = iana-etc
+	backup = etc/services
+	backup = etc/protocols
+	source = services-20261217-1::https://raw.githubusercontent.com/liam-e/iana/20261217-1/etc/services
+	source = protocols-20261217-1::https://raw.githubusercontent.com/liam-e/iana/20261217-1/etc/protocols
+	sha256sums = 1871875f2cce9d6da963d642807392c34b08dd04044735652e05e83a1ffd621b
+	sha256sums = 88e2a21dc67cd154234b6cb5ce6b23a529c7a773031defe43e51d055cc17fd63
+
+pkgname = iana
