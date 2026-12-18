@@ -10,9 +10,15 @@ Debian's `netbase`. `/etc/protocols` is small, so it's kept whole.
 
 ## Install
 
+It isn't on the AUR yet (AUR account registration is paused). Until it is, build it from this repo;
+the PKGBUILD downloads the files from the matching release tag:
+
 ```sh
-yay -S iana             # or any AUR helper; replaces iana-etc
+git clone https://github.com/liam-e/iana
+cd iana/aur && makepkg -si   # say yes when pacman offers to remove iana-etc
 ```
+
+Once it's on the AUR, `yay -S iana` (or any AUR helper) will do the same.
 
 It `provides` and `conflicts` with `iana-etc`, so `filesystem`'s dependency stays satisfied.
 Both files are `backup` files: entries you add locally survive upgrades.
